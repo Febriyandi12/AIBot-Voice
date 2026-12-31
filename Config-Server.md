@@ -40,29 +40,51 @@ pip install -r requirements.txt
 
 ---
 
-## 3. Cara Menjalankan Server Setiap Hari (Wajib Urut!)
+## 3. Menjalankan Server dengan Docker + 9Router + Cloudflare Tunnel (Direkomendasikan)
 
-Agar tidak muncul *error* `ModuleNotFoundError: No module named 'faster_whisper'`, kamu **wajib** mengaktifkan `venv` dan mengatur API Key Ollama setiap kali membuka jendela terminal baru.
+Server sudah mendukung **Docker Compose**, endpoint **9Router / OpenAI-compatible API**, serta **Cloudflare Tunnel (`wss://`)** dengan autentikasi token.
 
-Jalankan 4 perintah ini secara berurutan di terminal:
+### A. Konfigurasi `Server/.env`
+```bash
+cd Server
+cp .env.example .env
+nano .env
+```
+Variabel penting di `Server/.env`:
+- `AI_API_URL`: Endpoint OpenAI-compatible 9Router (contoh: `http://10.20.30.13:20129/v1/chat/completions`)
+- `AI_API_KEY`: API Key dari dashboard 9Router (`sk-...`)
+- `AI_MODEL`: Nama model / combo di 9Router (contoh: `Berbayar-GO`)
+- `AUTH_TOKEN`: Token rahasia untuk mengamankan koneksi WebSocket ESP32 (`X-API-Token`, wajib sama dengan `SERVER_TOKEN` di `.env` firmware)
+- `TZ`: `Asia/Jakarta` (agar jadwal reminder dan pengumuman jam `xx:00` akurat)
+
+### B. Build & Jalankan Container Docker
+```bash
+docker compose up -d --build
+docker compose logs -f
+```
+Pastikan pada log startup muncul `WS Auth : AKTIF`. Volume persisten otomatis menyimpan `memory.json`, `radios.json`, dan cache model Whisper (`whisper-cache`).
+
+### C. Routing di Cloudflare Tunnel
+Tambahkan **Published Application** pada tunnel kamu:
+- **Hostname:** `voice.domainkamu.com`
+- **Service:** `http://<IP-DOCKER>:8765`
+- **Verifikasi:** Buka `https://voice.domainkamu.com/health` di browser — jika aktif akan menampilkan JSON status `{"status": "ok", ...}`.
+
+---
+
+## 3B. Cara Menjalankan Server Secara Lokal (Tanpa Docker / `venv`)
+
+Jika menjalankan langsung di terminal Linux tanpa Docker:
 
 ```bash
-# 1. Masuk ke folder kerja
-cd ~/Documents/LLM
-
-# 2. WAJIB: Aktifkan virtual environment (sampai muncul tulisan (venv) di kiri terminal)
+cd Server
 source venv/bin/activate
-
-# 3. Set API Key Ollama (jika belum disimpan permanen di ~/.bashrc)
-export OLLAMA_API_KEY="masukkan_api_key_ollama_kamu_di_sini"
-
-# 4. Jalankan server
+export AI_API_URL="http://10.20.30.13:20129/v1/chat/completions"
+export AI_API_KEY="sk-api-key-9router-kamu"
+export AI_MODEL="Berbayar-GO"
+export AUTH_TOKEN="token-rahasia-kamu"
 python3 server.py
 ```
-
-> **Tips Agar Tidak Perlu Ketik `export OLLAMA_API_KEY` Terus:**
-> Ketik perintah ini sekali saja di terminal agar API Key tersimpan permanen:
-> `echo 'export OLLAMA_API_KEY="api_key_kamu"' >> ~/.bashrc && source ~/.bashrc`
 
 ---
 
@@ -109,19 +131,23 @@ Server mendukung dua mesin TTS dengan deteksi otomatis:
 
 ---
 
-## 5. Protokol Komunikasi TCP (ESP32 <-> Server)
+## 5. Protokol Komunikasi Dual-Mode (WebSocket `wss://` & Raw TCP)
 
-Sebagai pengingat cara kerja kode di balik layar:
-* **Port:** `8765` (TCP Socket).
+Server di port **`8765`** otomatis mendeteksi jenis koneksi yang masuk:
+* **WebSocket RFC 6455 (via Cloudflare Tunnel `wss://` port 443):** Memeriksa token `AUTH_TOKEN` dari header `X-API-Token` / `Authorization: Bearer` / query `?token=`. Jika tidak valid, koneksi ditolak dengan `401 Unauthorized`.
+* **HTTP Healthcheck (`GET /` atau `GET /health`):** Mengembalikan JSON status untuk Docker healthcheck dan verifikasi tunnel.
+* **Raw TCP (LAN Lokal):** Tetap didukung untuk koneksi langsung tanpa tunnel (`USE_WSS_TUNNEL = 0`).
 * **Kode dari ESP32 ke Server:**
-  * `'W'` (*Welcome*): Dikirim saat ESP32 baru selesai *booting*, direspon dengan suara *"Selamat datang, Tuan."*
+  * `'W'` (*Welcome*): Dikirim saat ESP32 baru selesai *booting*, direspon dengan sapaan selamat datang.
   * `'B'` (*Button*): Dikirim saat tombol ditekan untuk memulai rekam suara.
-  * `'P'` (*Poll*): Dikirim tiap 1 detik saat ESP32 *standby* untuk mengecek apakah jadwal 30 detik atau jam pas (`xx:00`) sudah tercapai.
+  * `'K'` / `'S'` (*Wake Word* / *Sleep Wake*): Mengirim pre-roll mic saat terdeteksi suara di atas ambang RMS.
+  * `'P'` (*Poll*): Dikirim berkala (tiap 5 detik via WSS / 1 detik via LAN) untuk mengecek reminder, jam pas (`xx:00`), dan jadwal idle.
 * **Kode dari Server ke ESP32:**
-  * `'S'` (*Stop Recording*): Dikirim server ketika mendeteksi kamu sudah selesai bicara.
-  * `'Z'` (*Zzz / Standby*): Dikirim server saat membalas `'P'` jika belum waktunya bicara otomatis.
-  * `'L'` + Data Audio (*Listen*): Meminta ESP32 memutar suara AI, lalu **otomatis menyalakan mic** setelah suara selesai.
-  * `'N'` + Data Audio (*No-Listen*): Meminta ESP32 memutar suara AI, lalu langsung kembali ke mode *Standby*.
+  * `'S'` (*Stop Recording* / *Enter Sleep*): Berhenti rekam atau perintah masuk Modem-Sleep.
+  * `'Z'` (*Zzz / Standby*): Belum ada aksi/suara.
+  * `'L'` + Data Audio (*Listen*): Putar suara AI, lalu **otomatis menyalakan mic** setelah selesai.
+  * `'N'` + Data Audio (*No-Listen*): Putar suara AI, lalu kembali ke *Standby*.
+  * `'R'` + Data Audio (*Radio*): Mode streaming radio internet.
 
 ---
 
@@ -185,8 +211,10 @@ Server dilengkapi memori persisten di file `Server/memory.json` berbasis **Dual-
 
 1. **`ModuleNotFoundError: No module named 'faster_whisper'`:**
    * Kamu lupa menjalankan `source venv/bin/activate` sebelum mengeksekusi `python3 server.py`.
-2. **`KeyError: 'OLLAMA_API_KEY'`:**
-   * Kamu belum memasukkan `export OLLAMA_API_KEY="..."` di terminal.
+2. **`[WSS-ERR] Handshake gagal: HTTP/1.1 401 Unauthorized`:**
+   * Nilai `SERVER_TOKEN` di `.env` firmware (atau di portal WiFiManager) tidak sama dengan `AUTH_TOKEN` di `Server/.env` Docker.
+3. **`[WARN] AI ask gagal` / error autentikasi 9Router:**
+   * Pastikan `AI_API_URL`, `AI_API_KEY`, dan `AI_MODEL` di `Server/.env` sudah benar dan server Docker dapat menjangkau endpoint 9Router.
 3. **`IndentationError: unexpected indent`:**
    * Di Python, kesejajaran spasi di awal baris sangat ketat. Pastikan setiap blok di dalam `if`, `elif`, dan `else` menjorok tepat kelipatan 4 spasi dan tidak tercampur dengan karakter *Tab*.
 4. **`OSError: [Errno 98] Address already in use`:**

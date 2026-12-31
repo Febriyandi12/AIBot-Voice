@@ -1,7 +1,7 @@
 # Dependencies for AIBot-Voice Server
 faster-whisper
 piper-tts
-edge-tts
+edge-tts>=7.0.0
 av
 requests
 numpy

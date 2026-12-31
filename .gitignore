@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 .pio/
 .vscode/
+.env
+Server/.env
+include/env_config.h
+Server

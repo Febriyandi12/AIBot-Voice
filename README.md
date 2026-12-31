@@ -7,88 +7,98 @@ Proyek ini adalah sistem asisten suara pintar interaktif berbasis **ESP32** yang
 
 ## 1. Daftar Modul & Komponen (Hardware)
 
-1. **Mikrokontroler:** ESP32 DevKit V1 (30-pin / 38-pin)
+1. **Mikrokontroler:** ESP32-S3 DevKitC-1 (44-pin, WiFi 2.4 GHz; gunakan port USB-C **`UART`/`COM`** untuk upload & Serial Monitor)
 2. **Modul Mikrofon:** INMP441 (Omnidirectional I2S MEMS Microphone)
 3. **Modul Amplifier:** MAX98357A (I2S 3W Class D Amplifier)
 4. **Speaker:** Speaker Pasif 4 Ohm / 8 Ohm (3W - 5W)
-5. **Input Manual:** Push Button (Tactile Switch) untuk memicu percakapan manual
+5. **Display:** OLED 0.96" SSD1306 (I2C, alamat `0x3C`)
+6. **Input Manual:** Push Button / Touch Sensor (TTP223) — auto-kalibrasi aktif-LOW/HIGH saat booting
 
 ---
 
-## 2. Konfigurasi Pin (Wiring Diagram)
+## 2. Konfigurasi Pin ESP32-S3 (Wiring Diagram)
 
-Sistem ini menggunakan satu bus **I2S (`I2S_NUM_0`)** yang bergantian antara mode rekam (*RX* dari INMP441) dan mode putar suara (*TX* ke MAX98357A). Pastikan jalur kabel terpasang persis sesuai tabel berikut:
+Sistem ini menggunakan satu bus **I2S (`I2S_NUM_0`)** yang bergantian antara mode rekam (*RX* dari INMP441) dan mode putar suara (*TX* ke MAX98357A). Pin dipilih khusus agar aman di **ESP32-S3** (menghindari pin internal Flash/PSRAM `26–37`, USB `19–20`, dan pin strapping):
 
-### A. Modul Speaker Amplifier (MAX98357A -> ESP32)
-| Pin MAX98357A | Pin ESP32 | Keterangan |
+### A. Modul Speaker Amplifier (MAX98357A -> ESP32-S3)
+| Pin MAX98357A | Pin ESP32-S3 | Keterangan |
 | :--- | :--- | :--- |
-| **VIN** | **5V / VIN** | Disarankan 5V agar suara speaker lantang dan tidak *drop* |
+| **VIN** | **5V** *(atau **3V3**)* | Gunakan `5V` (pastikan pad jumper `IN-OUT` di board aktif), atau `3V3` untuk volume sedang |
 | **GND** | **GND** | Ground |
-| **BCLK** | **GPIO 26** | Bit Clock I2S TX (`PIN_I2S_BCLK`) |
-| **LRC / WS** | **GPIO 25** | Left/Right Word Select I2S TX (`PIN_I2S_WS`) |
-| **DIN** | **GPIO 27** | Data Input Audio I2S TX (`PIN_I2S_DOUT`) |
-| **GAIN / SD** | *Kosongkan* | Biarkan *floating* (default) |
+| **BCLK** | **GPIO 42** | Bit Clock I2S TX (`PIN_I2S_BCLK`) |
+| **LRC / WS** | **GPIO 41** | Left/Right Word Select I2S TX (`PIN_I2S_WS`) |
+| **DIN** | **GPIO 40** | Data Input Audio I2S TX (`PIN_I2S_DOUT`) |
+| **GAIN / SD** | *Kosongkan* | Biarkan *floating* (jangan hubungkan `SD` ke GND) |
 
-### B. Modul Mikrofon (INMP441 -> ESP32)
-| Pin INMP441 | Pin ESP32 | Keterangan |
+### B. Modul Mikrofon (INMP441 -> ESP32-S3)
+| Pin INMP441 | Pin ESP32-S3 | Keterangan |
 | :--- | :--- | :--- |
 | **VDD** | **3V3** | **WAJIB 3.3V** (Jangan dihubungkan ke 5V!) |
 | **GND** | **GND** | Ground |
-| **L/R** | **GND** | Hubungkan ke GND agar masuk ke kanal Kiri (`ONLY_LEFT`) |
-| **SCK** | **GPIO 33** | Serial Clock I2S RX (`PIN_MIC_SCK`) |
-| **WS** | **GPIO 32** | Word Select I2S RX (`PIN_MIC_WS`) |
-| **SD** | **GPIO 35** | Serial Data Output I2S RX (`PIN_MIC_SD`) |
+| **L/R** | **GND** | Pilih kanal (jika mic hening saat tes, pindahkan ke `3V3` atau sesuaikan `channel_format` di `main.cpp`) |
+| **SCK** | **GPIO 5** | Serial Clock I2S RX (`PIN_MIC_SCK`) |
+| **WS** | **GPIO 6** | Word Select I2S RX (`PIN_MIC_WS`) |
+| **SD** | **GPIO 7** | Serial Data Output I2S RX (`PIN_MIC_SD`) |
 
-### C. Tombol Push Button (Manual Trigger)
-| Pin Button | Pin ESP32 | Keterangan |
+### C. Tombol Touch Sensor TTP223 / Push Button (Manual Trigger & WiFiManager)
+| Pin TTP223 | Pin ESP32-S3 | Keterangan |
 | :--- | :--- | :--- |
-| **Kaki 1** | **GPIO 4** | Menggunakan `INPUT_PULLUP` internal (`PIN_BTN`) |
-| **Kaki 2** | **GND** | Ground (Aktif LOW saat ditekan) |
-
-### D. Display OLED 0.96" SSD1306 (I2C)
-| Pin OLED | Pin ESP32 | Keterangan |
-| :--- | :--- | :--- |
-| **VCC** | **3V3** | Jangan ke 5V |
+| **VCC** | **3V3** | **Wajib 3.3V** untuk modul Touch TTP223 agar LED & sensor menyala |
 | **GND** | **GND** | Ground |
-| **SDA** | **GPIO 21** | `PIN_OLED_SDA` |
-| **SCL** | **GPIO 22** | `PIN_OLED_SCL` |
+| **I/O** | **GPIO 4** | Auto-kalibrasi aktif-HIGH/LOW (`PIN_BTN`) |
+
+### D. Display TFT IPS 1.3" 240×240 ST7789 (7-Pin SPI Tanpa CS)
+| Pin LCD IPS | Pin ESP32-S3 | Keterangan |
+| :--- | :--- | :--- |
+| **GND** | **GND** | Ground |
+| **VCC** | **3V3** | **Wajib 3.3V** (GPIO ESP32-S3 tidak toleran 5V) |
+| **SCL** | **GPIO 9** | `PIN_LCD_SCL` (SCLK) |
+| **SDA** | **GPIO 8** | `PIN_LCD_SDA` (MOSI) |
+| **RES** | **GPIO 10** | `PIN_LCD_RES` (Reset) |
+| **DC** | **GPIO 11** | `PIN_LCD_DC` (Data/Command) |
+| **BLK** | **GPIO 12** | `PIN_LCD_BLK` (Backlight, mati otomatis saat Mode Sleep) |
 
 Alamat I2C `0x3C` (`OLED_ADDR`). Kalau layar tidak terdeteksi, firmware hanya menulis `[ERR] OLED tidak terdeteksi` di Serial dan lanjut tanpa layar.
 
 ---
 
-## 3. Pengaturan pada Kode Arduino (`src/main.cpp`)
+## 3. Pengaturan & Build Firmware (`src/main.cpp` + `.env`)
 
-Kode firmware sekarang dibuka lewat **VS Code + PlatformIO** (bukan Arduino IDE). Struktur:
+Kode firmware menggunakan **VS Code + PlatformIO** dengan target board **`esp32-s3-devkitc-1`**:
 
+```text
+platformio.ini      # board esp32-s3-devkitc-1, library, hook pre:load_env.py
+load_env.py         # membaca file .env saat build agar rahasia tidak masuk ke main.cpp
+.env.example        # template konfigurasi aman untuk GitHub (copy ke .env)
+src/main.cpp        # firmware utama (WSS Cloudflare Tunnel + WiFiManager + I2S)
+src/emosional.h     # animasi emosional OLED + layar progres tombol & WiFi Setup
 ```
-platformio.ini      # board, framework, daftar library
-src/main.cpp        # firmware (dulu Voice_AI.ino)
-src/emosional.h     # animasi emosional OLED
-```
 
-Library yang dipakai (di-install otomatis oleh PlatformIO, tidak perlu Library Manager):
-`Adafruit SSD1306`, `Adafruit GFX Library` (+ `Adafruit BusIO` sebagai dependensi).
+### Langkah Konfigurasi Aman (`.env`)
+Agar password WiFi, domain Cloudflare Tunnel, dan token API tidak ikut ter-push ke GitHub, simpan semua kredensial di file `.env` (sudah di-ignore di `.gitignore`):
 
 ```bash
+cp .env.example .env
+# Edit .env: isi WIFI_SSID (wajib 2.4 GHz), WIFI_PASS, SERVER_HOST, dan SERVER_TOKEN
 pio run                 # build
-pio run -t upload       # upload ke ESP32
+pio run -t upload       # upload ke ESP32-S3 (colok ke port USB-C UART/COM)
 pio device monitor      # Serial Monitor 115200
 ```
 
-Sebelum melakukan *upload* ke ESP32, selalu periksa 4 baris konfigurasi jaringan di bagian atas kode:
-
-```cpp
-#define WIFI_SSID   "Wifi Kamu"  // Nama WiFi kamu
-#define WIFI_PASS   "Password Wifi Kamu"          // Password WiFi kamu
-#define SERVER_IP   "192.168.1.28"      // IP Address PC/Laptop yang menjalankan server.py
-#define SERVER_PORT 8765                // Port komunikasi TCP (harus sama dengan server.py)
-```
-> **Catatan Penting:** Jika IP PC Server berubah (karena DHCP router), kamu harus memperbarui `#define SERVER_IP` di ESP32 agar bisa terhubung kembali.
+> **Catatan Koneksi Cloudflare Tunnel (`wss://`) & WiFiManager:**
+> - Secara default `#define USE_WSS_TUNNEL 1` aktif: ESP32-S3 terhubung ke server melalui **WebSocket TLS (`wss://<SERVER_HOST>:443`)** dengan header **`X-API-Token`** sehingga bisa diakses dari jaringan mana pun tanpa IP private.
+> - **WiFiManager Bawaan (`AIBot-Setup`):** Tahan tombol/touch selama **10 detik** (atau otomatis terbuka jika gagal konek WiFi 15 detik saat boot). Hubungkan HP ke WiFi `AIBot-Setup`, buka `http://192.168.4.1`, pilih WiFi 2.4 GHz, isi password/host/token, lalu klik **Simpan & Restart** (tersimpan permanen di memori NVS ESP32).
 
 ---
 
-## 4. Alur Kerja & Cara Penggunaan
+## 4. Alur Kerja & Skema Tombol
+
+| Aksi Tombol / Touch | Fungsi |
+| :--- | :--- |
+| **Tap singkat (< 0.8 dtk)** | Bicara manual (`'B'`) / hentikan sesi |
+| **Tahan 3 – 4.9 detik** *(lepas)* | Toggle **Auto-Prompt** ON/OFF |
+| **Tahan 5 – 9.9 detik** *(lepas)* | Toggle **Mode Modem-Sleep** ON/OFF |
+| **Tahan 10 detik** | Buka **WiFiManager Setup Portal (`AIBot-Setup`)** |
 
 1. **Saat Baru Menyala (Booting):**
    * Pastikan `server.py` di PC sudah berjalan terlebih dahulu.

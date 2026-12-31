@@ -7,6 +7,55 @@
     "genre": "Pop Indonesia"
   },
   {
+    "id": "prambors",
+    "name": "Prambors FM",
+    "aliases": ["prambors", "prambors fm", "anak muda", "hits"],
+    "url": "https://stream.rcs.revma.com/h77wwp48kxcwv",
+    "genre": "Pop & Hits"
+  },
+  {
+    "id": "delta",
+    "name": "Delta FM",
+    "aliases": ["delta", "delta fm", "lagu enak"],
+    "url": "https://stream.rcs.revma.com/k02rmq48kxcwv",
+    "genre": "Pop Hits"
+  },
+  {
+    "id": "genfm",
+    "name": "Gen 98.7 FM Jakarta",
+    "aliases": ["gen", "gen fm", "genfm", "98.7"],
+    "url": "https://ic2.mari.co.id:8443/genfm",
+    "genre": "Pop, Jazz & Hits"
+  },
+  {
+    "id": "iradio",
+    "name": "I-Radio Jakarta",
+    "aliases": ["iradio", "i-radio", "i radio", "radio indonesia"],
+    "url": "https://stream.radiojar.com/4ywdgup3bnzuv",
+    "genre": "Pop Indonesia"
+  },
+  {
+    "id": "hardrock",
+    "name": "Hard Rock FM",
+    "aliases": ["hard rock", "hardrock", "rock", "lagu rock"],
+    "url": "https://n06.radiojar.com/7csmg90fuqruv",
+    "genre": "Rock & Pop"
+  },
+  {
+    "id": "ardan",
+    "name": "Ardan Radio Bandung",
+    "aliases": ["ardan", "ardan radio", "bandung"],
+    "url": "https://stream.rcs.revma.com/ugpyzu9n5k3vv",
+    "genre": "Pop & Hits Bandung"
+  },
+  {
+    "id": "ramafm",
+    "name": "Rama FM Bandung",
+    "aliases": ["rama", "rama fm", "104.7"],
+    "url": "https://i.klikhost.com/8330/;",
+    "genre": "Pop Indonesia"
+  },
+  {
     "id": "elshinta",
     "name": "Elshinta FM Jakarta",
     "aliases": ["elshinta", "elshinta fm", "berita", "news", "kabar"],
@@ -14,45 +63,115 @@
     "genre": "Berita & Informasi"
   },
   {
-    "id": "sonora",
-    "name": "Sonora FM Jakarta",
-    "aliases": ["sonora", "sonora fm"],
-    "url": "https://sonora-radio.arenastreaming.com/8130/stream",
-    "genre": "Berita & Musik"
+    "id": "rripro3",
+    "name": "RRI Pro 3 KBRN",
+    "aliases": ["rri", "rri pro 3", "pro 3", "kbrn", "berita nasional"],
+    "url": "https://stream-node0.rri.co.id/streaming/14/9014/kbrn.mp3",
+    "genre": "Berita Nasional"
   },
   {
-    "id": "iradio",
-    "name": "I-Radio Jakarta",
-    "aliases": ["iradio", "i-radio", "i radio", "radio indonesia"],
-    "url": "http://stream.radiojar.com/4ywdgup3bnzuv",
-    "genre": "Pop Indonesia"
+    "id": "pasfm",
+    "name": "PAS FM Jakarta",
+    "aliases": ["pas", "pas fm", "bisnis", "ekonomi"],
+    "url": "https://i.klikhost.com/8266/stream",
+    "genre": "Bisnis & Berita"
   },
   {
     "id": "suarasurabaya",
     "name": "Suara Surabaya FM",
     "aliases": ["suara surabaya", "ssfm", "surabaya", "radio surabaya"],
-    "url": "https://c5.siar.us/proxy/ssfm/stream",
-    "genre": "Informasi & Musik"
+    "url": "http://c5.siar.us/proxy/ssfm/stream",
+    "genre": "Informasi & Lalulintas"
+  },
+  {
+    "id": "koplo",
+    "name": "Mettaswara Koplo",
+    "aliases": ["koplo", "dangdut koplo", "mettaswara koplo"],
+    "url": "https://mettaswara.com:8700/koplo",
+    "genre": "Dangdut Koplo"
+  },
+  {
+    "id": "dangdut",
+    "name": "Mettaswara Dangdut",
+    "aliases": ["dangdut", "mettaswara", "dangdutan"],
+    "url": "https://mettaswara.com:8700/d4d",
+    "genre": "Dangdut"
+  },
+  {
+    "id": "soneta",
+    "name": "Suara Soneta",
+    "aliases": ["soneta", "suara soneta", "melayu", "rhoma"],
+    "url": "https://a2.siar.us/listen/suarasoneta/radio.mp3",
+    "genre": "Dangdut & Melayu"
   },
   {
     "id": "campursari",
-    "name": "Campursari FM",
-    "aliases": ["campursari", "campur sari", "jawa", "gamelan"],
+    "name": "Radio Campursari Yogyakarta",
+    "aliases": ["campursari", "campur sari", "jawa", "gamelan", "jogja"],
     "url": "https://a8.siar.us/listen/campursari/stream",
     "genre": "Campursari & Budaya"
   },
   {
-    "id": "dangdut",
-    "name": "Mettaswara Dangdut Koplo",
-    "aliases": ["dangdut", "koplo", "mettaswara", "dangdutan"],
-    "url": "https://mettaswara.com:8700/d4d",
-    "genre": "Dangdut & Koplo"
+    "id": "kenangan",
+    "name": "SB FM Tembang Kenangan",
+    "aliases": ["kenangan", "tembang kenangan", "nostalgia", "lagu lawas", "jadul"],
+    "url": "https://stream.zeno.fm/d16n50mkzhhvv",
+    "genre": "Lagu Lawas / Nostalgia"
   },
   {
-    "id": "goldenhits",
-    "name": "Golden Hits FM",
-    "aliases": ["golden hits", "nostalgia", "lagu lawas", "jadul", "tembang kenangan", "kenangan"],
-    "url": "https://i.klikhost.com:9134/stream",
-    "genre": "Lagu Nostalgia / Lawas"
+    "id": "vradio",
+    "name": "V Radio",
+    "aliases": ["v radio", "vradio", "80an", "90an"],
+    "url": "http://202.147.199.100:8000/;stream.nsv",
+    "genre": "Hits 80s & 90s"
+  },
+  {
+    "id": "relax",
+    "name": "Mettaswara Relax",
+    "aliases": ["relax", "santai", "rileks", "tenang", "easy listening"],
+    "url": "https://mettaswara.com:8700/metta",
+    "genre": "Easy Listening"
+  },
+  {
+    "id": "alternatif",
+    "name": "Alternatif Radio Jakarta",
+    "aliases": ["alternatif", "jazz", "top 40"],
+    "url": "https://void.idserverhost.com/8016/stream",
+    "genre": "Jazz & Pop"
+  },
+  {
+    "id": "pejuangkopi",
+    "name": "Radio Pejuang Kopi",
+    "aliases": ["pejuang kopi", "kopi", "ngopi", "indie"],
+    "url": "https://stream.zeno.fm/sthgzynfcd0uv",
+    "genre": "Indie & Santai"
+  },
+  {
+    "id": "sholawat",
+    "name": "Radio Sholawat",
+    "aliases": ["sholawat", "salawat", "religi", "islami"],
+    "url": "https://stream.zeno.fm/us5bsznu3rptv",
+    "genre": "Religi & Sholawat"
+  },
+  {
+    "id": "rodja",
+    "name": "Radio Rodja 756 AM",
+    "aliases": ["rodja", "radio rodja", "kajian", "ceramah"],
+    "url": "https://radioislamindonesia.com/rodja.mp3?_=2",
+    "genre": "Kajian Islami"
+  },
+  {
+    "id": "animefm",
+    "name": "Anime FM",
+    "aliases": ["anime", "jepang", "jpop", "j-pop", "jrock"],
+    "url": "https://animefm.stream.laut.fm/animefm",
+    "genre": "Anime & J-Pop"
+  },
+  {
+    "id": "kpop",
+    "name": "I Love K-Pop",
+    "aliases": ["kpop", "k-pop", "korea", "lagu korea"],
+    "url": "https://play.ilovemusic.de/ilm-ilovekpop/",
+    "genre": "K-Pop"
   }
 ]
